@@ -1,0 +1,212 @@
+cells:
+  - kind: 1
+    languageId: markdown
+    value: "### 🥅 Analysis Goals\r
+
+      \r
+
+      - **Aggregate sales by specific date components**: Extract and group data
+      by year, month, and day using `DATE_PART` for detailed time-based
+      analyses.  \r
+
+      - **Filter data based on the current date**: Use `CURRENT_DATE` to
+      dynamically filter results for reports."
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    orderdate,\r
+
+      \    DATE_PART ('year', orderdate) as year,\r
+
+      \    DATE_PART ('month', orderdate) as month,\r
+
+      \    DATE_PART ('day', orderdate) as day\r
+
+      FROM sales\r
+
+      ORDER BY RANDOM ()\r
+
+      LIMIT 10;\r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    orderdate,\r
+
+      \    EXTRACT (year from orderdate) as year,\r
+
+      \    EXTRACT (month from orderdate) as month,\r
+
+      \    EXTRACT (day from orderdate) as day\r
+
+      FROM sales\r
+
+      ORDER BY RANDOM ()\r
+
+      LIMIT 10;\r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    EXTRACT (year from orderdate) as year,\r
+
+      \    EXTRACT (month from orderdate) as month,\r
+
+      \    product.categoryname as category,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue\r
+
+      FROM \r
+
+      \    sales\r
+
+      \    LEFT JOIN product on sales.productkey = product.productkey\r
+
+      GROUP BY \r
+
+      \    year,\r
+
+      \    month,\r
+
+      \    category\r
+
+      ORDER BY\r
+
+      \    year,\r
+
+      \    month,\r
+
+      \    category\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    EXTRACT (year from orderdate) as year,\r
+
+      \    product.categoryname as category,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue\r
+
+      FROM \r
+
+      \    sales\r
+
+      \    LEFT JOIN product on sales.productkey = product.productkey\r
+
+      GROUP BY \r
+
+      \    year,\r
+
+      \    category\r
+
+      ORDER BY\r
+
+      \    year,\r
+
+      \    category\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: SELECT CURRENT_DATE
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: SELECT NOW ()
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    current_date,\r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue\r
+
+      FROM  \r
+
+      \    sales\r
+
+      \    LEFT JOIN product on sales.productkey = product.productkey\r
+
+      WHERE \r
+
+      \    EXTRACT (year from sales.orderdate) >= (EXTRACT (year from
+      current_date) - 5)\r
+
+      GROUP BY \r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname\r
+
+      ORDER BY\r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    current_date,\r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue\r
+
+      FROM  \r
+
+      \    sales\r
+
+      \    LEFT JOIN product on sales.productkey = product.productkey\r
+
+      WHERE \r
+
+      \    sales.orderdate >= (CURRENT_DATE - INTERVAL '5 years' + INTERVAL '1
+      day')\r
+
+      GROUP BY \r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname\r
+
+      ORDER BY\r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname\r
+
+      ;"
+    metadata: {}
+metadata:
+  conn:
+    id: o8crhVZnm9AbMbAEhiJju
+    name: postgres
+  database: contoso_100K
+  schema: public

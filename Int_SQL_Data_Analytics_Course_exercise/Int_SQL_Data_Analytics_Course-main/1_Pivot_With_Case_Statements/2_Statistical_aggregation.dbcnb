@@ -1,0 +1,124 @@
+cells:
+  - kind: 1
+    languageId: markdown
+    value: "### 📈 Analysis\r
+
+      \r
+
+      - Find the average, minimum, and maximum net revenue by category for 2023
+      and 2022. This helps us examine central tendency and revenue extremes to
+      understand category performance and distribution patterns."
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    p.categoryname AS Category,\r
+
+      \    ROUND (AVG (CASE WHEN s.orderdate between '2022-01-01' and
+      '2022-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as avg_net_revenue_2022,\r
+
+      \    ROUND (AVG (CASE WHEN s.orderdate between '2023-01-01' and
+      '2023-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as avg_net_revenue_2023\r
+
+      FROM sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    p.categoryname AS Category,\r
+
+      \    ROUND (MIN (CASE WHEN s.orderdate between '2022-01-01' and
+      '2022-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as min_net_revenue_2022,\r
+
+      \    ROUND (MIN (CASE WHEN s.orderdate between '2023-01-01' and
+      '2023-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as min_net_revenue_2023\r
+
+      FROM sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    p.categoryname AS Category,\r
+
+      \    ROUND (MAX (CASE WHEN s.orderdate between '2022-01-01' and
+      '2022-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as max_net_revenue_2022,\r
+
+      \    ROUND (MAX (CASE WHEN s.orderdate between '2023-01-01' and
+      '2023-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as max_net_revenue_2023\r
+
+      FROM sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    PERCENTILE_CONT (0.5) WITHIN GROUP (ORDER BY
+      (s.quantity*s.netprice*s.exchangerate)::NUMERIC) AS median\r
+
+      FROM sales s\r
+
+      WHERE\r
+
+      \    s.orderdate between '2022-01-01' and '2023-12-31';"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    p.categoryname AS Category,\r
+
+      \    ROUND (PERCENTILE_CONT (0.5)  WITHIN GROUP (ORDER BY (CASE \r
+
+      \        WHEN s.orderdate between '2022-01-01' and '2022-12-31' \r
+
+      \            THEN(s.quantity*s.netprice*s.exchangerate) END))::NUMERIC, 2)
+      AS y2022_median_sales,\r
+
+      \    ROUND (PERCENTILE_CONT (0.5)  WITHIN GROUP (ORDER BY (CASE \r
+
+      \        WHEN s.orderdate between '2023-01-01' and '2023-12-31' \r
+
+      \            THEN(s.quantity*s.netprice*s.exchangerate) END))::NUMERIC, 2)
+      AS y2023_median_sales\r
+
+      FROM sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname"
+    metadata: {}
+metadata:
+  conn:
+    id: o8crhVZnm9AbMbAEhiJju
+    name: postgres
+  database: contoso_100K
+  schema: public

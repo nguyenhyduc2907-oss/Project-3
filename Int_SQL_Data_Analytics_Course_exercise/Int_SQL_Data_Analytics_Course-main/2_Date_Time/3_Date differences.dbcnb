@@ -1,0 +1,200 @@
+cells:
+  - kind: 1
+    languageId: markdown
+    value: "### 🥅 Analysis Goals\r
+
+      \r
+
+      - **Analyze processing times**: Calculate the time difference between
+      order dates and delivery dates to evaluate operational efficiency.  \r
+
+      - **Aggregate and summarize sales**: Group sales data by year to identify
+      trends and patterns in revenue and processing times."
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    current_date,\r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue\r
+
+      FROM  \r
+
+      \    sales\r
+
+      \    LEFT JOIN product on sales.productkey = product.productkey\r
+
+      WHERE \r
+
+      \    sales.orderdate >= (CURRENT_DATE - INTERVAL '5 years' + INTERVAL '1
+      day')\r
+
+      GROUP BY \r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname\r
+
+      ORDER BY\r
+
+      \    sales.orderdate,\r
+
+      \    product.categoryname\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: SELECT AGE ('2024-01-08', '2020-01-01')
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: SELECT EXTRACT (day from AGE ('2024-01-08', '2020-01-01'))
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: SELECT '2024-01-08'::date - '2020-01-01'::date AS total_days;
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    sales.orderdate,\r
+
+      \    current_date,\r
+
+      \    current_date::date - sales.orderdate::date as processing_time\r
+
+      FROM sales\r
+
+      ORDER BY RANDOM ()\r
+
+      LIMIT 20;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    EXTRACT (year from sales.orderdate) as year,\r
+
+      \    ROUND (AVG (sales.deliverydate::date -
+      sales.orderdate::date)::NUMERIC, 2) as avg_processing_time\r
+
+      FROM\r
+
+      \    sales \r
+
+      GROUP BY\r
+
+      \    year\r
+
+      ORDER BY\r
+
+      \    year DESC\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    EXTRACT (year from sales.orderdate) as year,\r
+
+      \    product.categoryname as Category,\r
+
+      \    ROUND (AVG (sales.deliverydate::date -
+      sales.orderdate::date)::NUMERIC, 2) as avg_processing_time\r
+
+      FROM \r
+
+      \    sales\r
+
+      \    LEFT JOIN product on sales.productkey = product.productkey\r
+
+      GROUP BY \r
+
+      \    year,\r
+
+      \    Category\r
+
+      ORDER BY \r
+
+      \    year,\r
+
+      \    Category\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    EXTRACT (year from sales.orderdate) as year,\r
+
+      \    ROUND (AVG (sales.deliverydate::date -
+      sales.orderdate::date)::NUMERIC, 2) as avg_processing_time\r
+
+      FROM\r
+
+      \    sales \r
+
+      WHERE \r
+
+      \    sales.orderdate >= (CURRENT_DATE - INTERVAL '5 years' + INTERVAL '1
+      day')\r
+
+      GROUP BY\r
+
+      \    year\r
+
+      ORDER BY\r
+
+      \    year DESC\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    EXTRACT (year from sales.orderdate) as year,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue,\r
+
+      \    ROUND (AVG (sales.deliverydate::date -
+      sales.orderdate::date)::NUMERIC, 2) as avg_processing_time\r
+
+      FROM\r
+
+      \    sales \r
+
+      WHERE \r
+
+      \    sales.orderdate >= (CURRENT_DATE - INTERVAL '7 years' + INTERVAL '1
+      day')\r
+
+      GROUP BY\r
+
+      \    year\r
+
+      ORDER BY\r
+
+      \    year ASC\r
+
+      ;"
+    metadata: {}
+metadata:
+  conn:
+    id: o8crhVZnm9AbMbAEhiJju
+    name: postgres
+  database: contoso_100K
+  schema: public

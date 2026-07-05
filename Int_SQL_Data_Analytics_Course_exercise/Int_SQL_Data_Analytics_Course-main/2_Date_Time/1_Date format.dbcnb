@@ -1,0 +1,97 @@
+cells:
+  - kind: 1
+    languageId: markdown
+    value: "### 🥅 Analysis Goals\r
+
+      \r
+
+      - **Summarize net revenue by month**: Use precise date truncation to
+      aggregate sales data by month.\r
+
+      - **Create human-readable monthly sales summaries**: Use `TO_CHAR()` to
+      format dates for reporting purposes."
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    DATE_TRUNC ('month', sales.orderdate)::DATE as order_month,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue,\r
+
+      \    COUNT (DISTINCT sales.customerkey) as total_unique_customer\r
+
+      FROM\r
+
+      \    sales \r
+
+      GROUP BY \r
+
+      \    order_month\r
+
+      ORDER BY\r
+
+      \    order_month\r
+
+      \r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    TO_CHAR (sales.orderdate, 'YYYY-MM') as order_month_year,\r
+
+      \    COUNT (DISTINCT sales.customerkey) as total_unique_customer,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue  \r
+
+      FROM\r
+
+      \    sales \r
+
+      GROUP BY \r
+
+      \    order_month_year\r
+
+      ORDER BY\r
+
+      \    order_month_year\r
+
+      \r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    TO_CHAR (sales.orderdate, 'YYYY-MM') as order_month_year,\r
+
+      \    ROUND (SUM
+      (sales.quantity*sales.netprice*sales.exchangerate)::NUMERIC, 2) as
+      net_revenue,\r
+
+      \    COUNT (DISTINCT sales.customerkey) as total_unique_customer\r
+
+      FROM\r
+
+      \    sales \r
+
+      GROUP BY \r
+
+      \    order_month_year\r
+
+      ORDER BY\r
+
+      \    order_month_year\r
+
+      \r\n"
+    metadata: {}
+metadata:
+  conn:
+    id: o8crhVZnm9AbMbAEhiJju
+    name: postgres
+  database: contoso_100K
+  schema: public

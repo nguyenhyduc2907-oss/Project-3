@@ -1,0 +1,168 @@
+cells:
+  - kind: 2
+    languageId: sql
+    value: "SELECT *\r
+
+      FROM currencyexchange\r
+
+      LIMIT 10;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT table_name\r
+
+      FROM information_schema.tables\r
+
+      WHERE table_schema = 'public'\r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT *\r
+
+      FROM information_schema.columns\r
+
+      WHERE table_name = 'customer'\r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT *\r\nFROM date\r\nLIMIT 10;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT *, quantity * netprice AS net_revenue, \r
+
+      \        customer.givenname, customer.surname, customer.countryfull,
+      customer.continent,\r
+
+      \        product.productkey, product.productname, product.categoryname,
+      product.subcategoryname,\r
+
+      \        CASE WHEN sales.quantity * sales.netprice > 1000 THEN 'High
+      Revenue' ELSE 'Low Revenue' END AS revenue_category\r
+
+      FROM sales  \r
+
+      LEFT JOIN customer ON sales.customerkey = customer.customerkey\r
+
+      LEFT JOIN product ON sales.productkey = product.productkey\r
+
+      WHERE \r
+
+      \    orderdate::date >= '2020-01-01' \r
+
+      LIMIT 10;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "select \r
+
+      \    orderdate,\r
+
+      \    count (distinct customerkey) as unique_customers\r
+
+      FROM sales\r
+
+      WHERE orderdate between '2023-01-01' and '2023-12-31'\r
+
+      GROUP BY orderdate\r
+
+      ORDER BY orderdate;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "select \r
+
+      \    orderdate,\r
+
+      \    count (distinct customerkey) as unique_customers\r
+
+      FROM sales\r
+
+      WHERE orderdate between '2023-01-01' and '2023-12-31'\r
+
+      GROUP BY orderdate\r
+
+      ORDER BY orderdate;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    sales.orderdate,\r
+
+      \    count (distinct case when customer.continent = 'Europe' then
+      sales.customerkey end) as eu_customers,\r
+
+      \    count (distinct case when customer.continent = 'North America' then
+      sales.customerkey end) as na_customers,\r
+
+      \    count (distinct case when customer.continent = 'Australia' then
+      sales.customerkey end) as au_customers\r
+
+      FROM sales \r
+
+      LEFT JOIN customer on sales.customerkey = customer.customerkey\r
+
+      WHERE orderdate between '2023-01-01' and '2023-12-31'\r
+
+      GROUP BY orderdate\r
+
+      ORDER BY orderdate ASC;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT *\r
+
+      FROM currencyexchange\r
+
+      LIMIT 10;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    p.categoryname,\r
+
+      \    ROUND (SUM (s.quantity*s.netprice*s.exchangerate)::numeric, 2) as
+      net_revenue\r
+
+      FROM sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname ASC\r
+
+      LIMIT 10;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    p.categoryname,\r
+
+      \    ROUND (SUM (CASE WHEN s.orderdate between '2022-01-01' and
+      '2022-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN s.orderdate between '2023-01-01' and
+      '2023-12-31' then (s.quantity*s.netprice*s.exchangerate)::numeric end), 2)
+      as net_revenue_2023\r
+
+      FROM sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname ASC\r
+
+      LIMIT 10;"
+    metadata: {}
+metadata:
+  conn:
+    id: o8crhVZnm9AbMbAEhiJju
+    name: postgres
+  database: contoso_100K
+  schema: public

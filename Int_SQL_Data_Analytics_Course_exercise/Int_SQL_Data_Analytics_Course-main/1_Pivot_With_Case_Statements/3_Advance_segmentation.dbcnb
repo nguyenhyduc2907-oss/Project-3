@@ -1,0 +1,430 @@
+cells:
+  - kind: 1
+    languageId: markdown
+    value: "### 🥅 Analysis Goals\r
+
+      \r
+
+      - **📊 Revenue Tiers with Percentiles:** Segment sales into **Low, Medium,
+      and High** based on the **25th (Q1) and 75th (Q3) percentiles** to
+      establish meaningful thresholds for performance evaluation.\r
+
+      - **📈 Revenue Aggregation by Category & Tier:** Evaluate how different
+      categories contribute to total sales by **aggregating revenue within each
+      tier**.\r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT \r
+
+      \    PERCENTILE_CONT (0.5) WITHIN GROUP (\r
+
+      \        ORDER BY (s.quantity*s.netprice*s.exchangerate)\r
+
+      \    )::NUMERIC AS Median\r
+
+      FROM sales s\r
+
+      WHERE \r
+
+      \    s.orderdate between '2022-01-01' and '2023-12-31';"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    p.categoryname as Category,\r
+
+      \    ROUND (SUM (CASE WHEN (s.quantity*s.netprice*s.exchangerate)<398 then
+      \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      low_net_revenue,\r
+
+      \    ROUND (SUM (CASE WHEN (s.quantity*s.netprice*s.exchangerate)>398 then
+      \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue    \r
+
+      FROM \r
+
+      \    sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      WHERE s.orderdate between '2022-01-01' and '2023-12-31'\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "SELECT\r
+
+      \    p.categoryname as Category,\r
+
+      \    ROUND (SUM (CASE WHEN (s.quantity*s.netprice*s.exchangerate)<398 \r
+
+      \            and s.orderdate between '2022-01-01' and '2022-12-31' then \r
+
+      \                (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2)
+      as low_net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN (s.quantity*s.netprice*s.exchangerate)>398\r
+
+      \            and s.orderdate between '2022-01-01' and '2022-12-31' then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN (s.quantity*s.netprice*s.exchangerate)<398 \r
+
+      \            and s.orderdate between '2023-01-01' and '2023-12-31'then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      low_net_revenue_2023,  \r
+
+      \    ROUND (SUM (CASE WHEN (s.quantity*s.netprice*s.exchangerate)>398 \r
+
+      \            and s.orderdate between '2023-01-01' and '2023-12-31' then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue_2023    \r
+
+      FROM \r
+
+      \    sales s\r
+
+      LEFT JOIN product p on s.productkey = p.productkey\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "WITH median_value AS\r
+
+      (\r
+
+      \    SELECT \r
+
+      \        PERCENTILE_CONT (0.5) WITHIN GROUP (\r
+
+      \            ORDER BY (s.quantity*s.netprice*s.exchangerate)\r
+
+      \        )::NUMERIC AS Median\r
+
+      \    FROM sales s\r
+
+      \    WHERE \r
+
+      \        s.orderdate between '2022-01-01' and '2023-12-31'\r
+
+      )\r
+
+      \r
+
+      SELECT\r
+
+      \    p.categoryname,\r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)<mv.Median\r
+
+      \            and s.orderdate between '2022-01-01' and '2022-12-31' then \r
+
+      \                (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2)
+      as low_net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)>mv.Median\r
+
+      \            and s.orderdate between '2022-01-01' and '2022-12-31' then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)<mv.Median \r
+
+      \            and s.orderdate between '2023-01-01' and '2023-12-31'then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      low_net_revenue_2023,  \r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)>mv.Median \r
+
+      \            and s.orderdate between '2023-01-01' and '2023-12-31' then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue_2023    \r
+
+      FROM \r
+
+      \    sales s\r
+
+      \    LEFT JOIN product p on s.productkey = p.productkey,\r
+
+      \    median_value mv\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname\r
+
+      ;"
+    metadata: {}
+  - kind: 1
+    languageId: markdown
+    value: >
+      ### 📊 Revenue Charts
+
+
+      The table below shows the low and high revenue buckets for 2022 and 2023
+      by category. The chart below makes the comparison easier to read.
+    metadata: {}
+  - kind: 1
+    languageId: markdown
+    value: "![Revenue charts](image.png)"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "WITH category_median as\r
+
+      (\r
+
+      \    SELECT \r
+
+      \        p.categoryname,\r
+
+      \        ROUND (PERCENTILE_CONT (0.5) WITHIN GROUP (\r
+
+      \            ORDER BY (s.quantity*s.netprice*s.exchangerate)\r
+
+      \        )::NUMERIC, 2) AS Median\r
+
+      \    FROM sales s\r
+
+      \    LEFT JOIN product p on s.productkey = p.productkey\r
+
+      \    WHERE s.orderdate between '2022-01-01' AND '2023-12-31'\r
+
+      \    GROUP BY p.categoryname\r
+
+      )\r
+
+      \r
+
+      SELECT\r
+
+      \    p.categoryname,\r
+
+      \    AVG (cm.Median) as median,\r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)<cm.Median\r
+
+      \            and s.orderdate between '2022-01-01' and '2022-12-31' then \r
+
+      \                (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2)
+      as low_net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)>cm.Median\r
+
+      \            and s.orderdate between '2022-01-01' and '2022-12-31' then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue_2022,\r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)<cm.Median \r
+
+      \            and s.orderdate between '2023-01-01' and '2023-12-31'then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      low_net_revenue_2023,  \r
+
+      \    ROUND (SUM (CASE WHEN
+      (s.quantity*s.netprice*s.exchangerate)>cm.Median \r
+
+      \            and s.orderdate between '2023-01-01' and '2023-12-31' then \r
+
+      \        (s.quantity*s.netprice*s.exchangerate)::NUMERIC end), 2) as
+      high_net_revenue_2023    \r
+
+      FROM \r
+
+      \    sales s\r
+
+      \    LEFT JOIN product p on s.productkey = p.productkey\r
+
+      \    LEFT JOIN category_median cm on p.categoryname = cm.categoryname\r
+
+      GROUP BY p.categoryname\r
+
+      ORDER BY p.categoryname\r
+
+      ;"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: " WITH percentiles AS\r
+
+      \ (\r
+
+      \    SELECT\r
+
+      \        ROUND (PERCENTILE_CONT (0.25) WITHIN GROUP (ORDER BY
+      (s.quantity*s.netprice*s.exchangerate))::NUMERIC, 2) AS median_25th,\r
+
+      \        ROUND (PERCENTILE_CONT (0.75) WITHIN GROUP (ORDER BY
+      (s.quantity*s.netprice*s.exchangerate))::NUMERIC, 2) AS median_75th\r
+
+      \    FROM \r
+
+      \        sales s\r
+
+      \    WHERE \r
+
+      \        s.orderdate between '2022-01-01' AND '2023-12-31'\r
+
+      \ ) \r
+
+      \r
+
+      \ SELECT \r
+
+      \    p.categoryname as Category,\r
+
+      \    CASE \r
+
+      \        WHEN (s.quantity*s.netprice*s.exchangerate) < pc.median_25th then
+      '3 - Low'\r
+
+      \        WHEN (s.quantity*s.netprice*s.exchangerate) >= pc.median_75th
+      then '1 - High'\r
+
+      \        ELSE '2 - Median'\r
+
+      \    END AS revenue_tier,\r
+
+      \    ROUND (SUM (s.quantity*s.netprice*s.exchangerate)::NUMERIC, 2) AS
+      total_revenue\r
+
+      FROM \r
+
+      \    sales s\r
+
+      \    LEFT JOIN product p ON s.productkey = p.productkey,\r
+
+      \    percentiles pc\r
+
+      GROUP BY   \r
+
+      \    Category,\r
+
+      \    revenue_tier\r
+
+      ORDER BY \r
+
+      \    Category ASC,\r
+
+      \    revenue_tier ASC\r
+
+      ;\r\n"
+    metadata: {}
+  - kind: 2
+    languageId: sql
+    value: "WITH category_percentile AS\r
+
+      (\r
+
+      \    SELECT \r
+
+      \        p.categoryname,\r
+
+      \        ROUND (PERCENTILE_CONT (0.25) WITHIN GROUP (ORDER BY
+      (s.quantity*s.netprice*s.exchangerate))::NUMERIC, 2) AS median_25th,\r
+
+      \        ROUND (PERCENTILE_CONT (0.75) WITHIN GROUP (ORDER BY
+      (s.quantity*s.netprice*s.exchangerate))::NUMERIC, 2) AS median_75th\r
+
+      \    FROM \r
+
+      \        sales s\r
+
+      \        LEFT JOIN product p on s.productkey = p.productkey\r
+
+      \    WHERE s.orderdate between '2022-01-01' AND '2023-12-31'\r
+
+      \    GROUP BY p.categoryname\r
+
+      )\r
+
+      \r
+
+      SELECT\r
+
+      \    p.categoryname as Category,\r
+
+      \    cp.median_25th as q1_threshold,\r
+
+      \    cp.median_75th as q3_threshold,\r
+
+      \    CASE \r
+
+      \        WHEN (s.quantity*s.netprice*s.exchangerate) < cp.median_25th then
+      '3 - Low'\r
+
+      \        WHEN (s.quantity*s.netprice*s.exchangerate) >= cp.median_75th
+      then '1 - High'\r
+
+      \        ELSE '2 - Median'\r
+
+      \    END AS revenue_tier,\r
+
+      \    SUM (s.quantity*s.netprice*s.exchangerate) as total_revenue\r
+
+      \    \r
+
+      FROM\r
+
+      \    sales s\r
+
+      \    LEFT JOIN product p on s.productkey = p.productkey\r
+
+      \    LEFT JOIN category_percentile cp on cp.categoryname =
+      p.categoryname\r
+
+      GROUP BY\r
+
+      \    p.categoryname,\r
+
+      \    q1_threshold,\r
+
+      \    q3_threshold,\r
+
+      \    revenue_tier\r
+
+      ORDER BY\r
+
+      \    Category,\r
+
+      \    revenue_tier\r
+
+      ;"
+    metadata: {}
+metadata:
+  conn:
+    id: o8crhVZnm9AbMbAEhiJju
+    name: postgres
+  database: contoso_100K
+  schema: public
