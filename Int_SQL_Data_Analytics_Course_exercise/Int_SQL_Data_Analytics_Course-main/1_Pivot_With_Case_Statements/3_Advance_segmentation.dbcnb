@@ -391,7 +391,8 @@ cells:
 
       \    END AS revenue_tier,\r
 
-      \    SUM (s.quantity*s.netprice*s.exchangerate) as total_revenue\r
+      \    ROUND (SUM (s.quantity*s.netprice*s.exchangerate)::NUMERIC, 2) as
+      total_revenue\r
 
       \    \r
 

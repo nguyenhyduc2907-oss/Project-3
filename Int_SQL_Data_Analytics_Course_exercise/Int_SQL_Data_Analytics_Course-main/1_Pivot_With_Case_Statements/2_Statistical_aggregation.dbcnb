@@ -114,7 +114,9 @@ cells:
 
       GROUP BY p.categoryname\r
 
-      ORDER BY p.categoryname"
+      ORDER BY p.categoryname\r
+
+      ;"
     metadata: {}
 metadata:
   conn:
